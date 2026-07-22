@@ -38,7 +38,7 @@ function loadHelpers() {
   const scriptPath = path.join(__dirname, '..', 'content', 'ai-reply-injector.js');
   const source = fs.readFileSync(scriptPath, 'utf8').replace(
     /\}\)\(\);\s*$/,
-    'globalThis.__xproTest = { removeExactRepeatedReply, insertTextIntoXEditor };})();'
+    'globalThis.__xproTest = { cleanGeneratedReply, removeExactRepeatedReply, insertTextIntoXEditor };})();'
   );
 
   const context = {
@@ -58,6 +58,7 @@ function loadHelpers() {
       }
     },
     window: {
+      addEventListener() {},
       getSelection() {
         return null;
       }
@@ -79,6 +80,21 @@ test('collapses a substantial reply repeated exactly twice', () => {
 test('preserves a normal generated reply', () => {
   const reply = 'Fast discovery only helps when remediation can keep pace.';
   assert.equal(helpers.removeExactRepeatedReply(reply), reply);
+});
+
+test('cleans model formatting without changing normal reply text', () => {
+  assert.equal(
+    helpers.cleanGeneratedReply('```text\n"Specific fixes beat generic security promises."\n```'),
+    'Specific fixes beat generic security promises.'
+  );
+});
+
+test('caps replies at the configured X-safe length', () => {
+  const reply = `${'practical context '.repeat(30)}final thought`;
+  const cleaned = helpers.cleanGeneratedReply(reply);
+
+  assert.ok(Array.from(cleaned).length <= 260);
+  assert.ok(cleaned.endsWith('…'));
 });
 
 test('inserts one copy through the controlled editor paste handler', async () => {

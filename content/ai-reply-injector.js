@@ -1,184 +1,439 @@
 (function () {
+  const MODEL = 'gemini-3.5-flash-lite';
+  const MAX_REPLY_LENGTH = 260;
+  const EDITOR_SELECTOR = [
+    'div[data-testid="tweetTextarea_0"][role="textbox"][contenteditable="true"]',
+    'div[data-testid="tweetTextarea_0"] div[role="textbox"][contenteditable="true"]'
+  ].join(', ');
+
+  const TONES = {
+    agreeable: {
+      label: 'Agreeable',
+      description: 'Support the idea and add one useful insight'
+    },
+    thoughtful: {
+      label: 'Thoughtful question',
+      description: 'Ask a specific question that moves the discussion forward'
+    },
+    witty: {
+      label: 'Witty',
+      description: 'Keep it clever, warm, and natural'
+    },
+    professional: {
+      label: 'Professional',
+      description: 'Add a concise, credible perspective'
+    },
+    tech_founder: {
+      label: 'Builder',
+      description: 'Reply with a practical founder or builder perspective'
+    }
+  };
+
+  const ICONS = {
+    sparkles: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/><path d="M5 3v4M3 5h4M19 17v4M17 19h4"/></svg>',
+    chevron: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>',
+    check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>'
+  };
+
   let userConfig = {
     geminiApiKey: '',
     aiTone: 'agreeable'
   };
+  let openToneMenu = null;
+  let activeRequest = null;
 
-  // Load configuration
   if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
     chrome.storage.local.get(userConfig).then((stored) => {
       userConfig = { ...userConfig, ...stored };
     });
 
     chrome.storage.onChanged.addListener((changes, area) => {
-      if (area === 'local') {
-        for (const key in changes) {
-          userConfig[key] = changes[key].newValue;
-        }
+      if (area !== 'local') return;
+      for (const key in changes) {
+        userConfig[key] = changes[key].newValue;
+      }
+
+      if (changes.aiTone) {
+        document.querySelectorAll('.xpro-ai-control').forEach(updateControlLabel);
       }
     });
   }
 
-  // X Native SVG Icon Set (24x24 Vector Stroke)
-  const SVG_ICONS = {
-    sparkles: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/><path d="M5 3v4M3 5h4M19 17v4M17 19h4"/></svg>`,
-    thumbsUp: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10v12M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2h0a3.13 3.13 0 0 1 3 3.88Z"/></svg>`,
-    question: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
-    laugh: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>`,
-    briefcase: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>`
-  };
-
-  // Start watching DOM for X Reply Textareas
   function watchForReplyBoxes() {
-    const findAndInjectReplyBoxes = (root = document) => {
-      const textareas = root.querySelectorAll(
-        'div[data-testid="tweetTextarea_0"][contenteditable="true"], ' +
-        'div[data-testid="tweetTextarea_0"] div[role="textbox"][contenteditable="true"]'
-      );
+    scanForEditors(document);
 
-      textareas.forEach((textarea) => {
-        injectAIReplyToolbar(textarea);
-      });
-    };
+    const observer = new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        for (const node of mutation.addedNodes) {
+          if (node.nodeType !== 1) continue;
+          scanForEditors(node);
+        }
+      }
 
-    const observer = new MutationObserver(() => {
-      findAndInjectReplyBoxes();
+      if (openToneMenu && !openToneMenu.anchor.isConnected) {
+        closeMenu();
+      }
+
+      // X may mount the editor before its toolbar or replace only the toolbar.
+      // A bounded rescan keeps the control attached across those React renders.
+      scanForEditors(document);
     });
 
     observer.observe(document.body, { childList: true, subtree: true });
-    findAndInjectReplyBoxes();
   }
 
-  function injectAIReplyToolbar(textarea) {
-    if (!textarea || textarea.dataset.xproInjected) return;
+  function scanForEditors(root) {
+    if (root.matches && root.matches(EDITOR_SELECTOR)) {
+      injectAIControl(root);
+    }
 
-    // Find parent toolbar container
-    const toolBarContainer = textarea.closest('div[data-testid="cellInnerOneOrMore"], div[role="dialog"], form, div[data-testid="tweetTextarea_0_Group"], div[data-testid="Inline-Reply"]');
-    if (!toolBarContainer) return;
+    if (!root.querySelectorAll) return;
+    root.querySelectorAll(EDITOR_SELECTOR).forEach(injectAIControl);
+  }
 
-    if (toolBarContainer.querySelector('.xpro-ai-toolbar')) {
-      textarea.dataset.xproInjected = 'true';
+  function injectAIControl(editor) {
+    if (!editor) return;
+
+    const toolbar = findNativeToolbar(editor);
+    if (!toolbar) return;
+    const actionRow = findNativeActionRow(toolbar);
+
+    if (editor.dataset.xproAiInjected && toolbar.querySelector('.xpro-ai-control')) return;
+    if (toolbar.querySelector('.xpro-ai-control')) {
+      editor.dataset.xproAiInjected = 'true';
       return;
     }
 
-    textarea.dataset.xproInjected = 'true';
+    editor.dataset.xproAiInjected = 'true';
 
-    let targetActionsRow = toolBarContainer.querySelector('div[data-testid="toolBar"]');
-    if (!targetActionsRow) {
-      targetActionsRow = textarea.parentElement;
-    }
+    const control = document.createElement('div');
+    control.className = 'xpro-ai-control';
+    control.innerHTML = `
+      <button type="button" class="xpro-ai-native-btn xpro-ai-generate" aria-label="Generate AI reply" title="Generate AI reply">
+        <span class="xpro-ai-icon">${ICONS.sparkles}</span>
+      </button>
+      <button type="button" class="xpro-ai-tone-btn" aria-label="Choose AI reply tone" aria-haspopup="menu" aria-expanded="false" title="Choose reply tone">
+        ${ICONS.chevron}
+      </button>
+    `;
 
-    const aiBar = document.createElement('div');
-    aiBar.className = 'xpro-ai-toolbar';
+    const generateButton = control.querySelector('.xpro-ai-generate');
+    const toneButton = control.querySelector('.xpro-ai-tone-btn');
 
-    const buttons = [
-      { id: 'suggest', label: 'AI Reply', icon: SVG_ICONS.sparkles, tone: 'agreeable' },
-      { id: 'agree', label: 'Agree', icon: SVG_ICONS.thumbsUp, tone: 'agreeable' },
-      { id: 'question', label: 'Ask', icon: SVG_ICONS.question, tone: 'thoughtful' },
-      { id: 'witty', label: 'Witty', icon: SVG_ICONS.laugh, tone: 'witty' },
-      { id: 'pro', label: 'Pro', icon: SVG_ICONS.briefcase, tone: 'professional' }
-    ];
-
-    buttons.forEach((btn) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'xpro-ai-btn';
-      b.innerHTML = `${btn.icon}<span>${btn.label}</span>`;
-      b.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        handleAIReplyGeneration(textarea, btn.tone, b);
-      });
-      aiBar.appendChild(b);
+    generateButton.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      generateReply(editor, getConfiguredTone(), control);
     });
 
-    if (targetActionsRow) {
-      targetActionsRow.parentNode.insertBefore(aiBar, targetActionsRow);
+    toneButton.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      toggleToneMenu(editor, toneButton, control);
+    });
+
+    const referenceButton = actionRow.querySelector('button:not(.xpro-ai-native-btn):not(.xpro-ai-tone-btn)');
+    if (referenceButton) {
+      const referenceHeight = Math.round(referenceButton.getBoundingClientRect().height);
+      if (referenceHeight >= 28 && referenceHeight <= 44) {
+        control.style.setProperty('--xpro-native-button-size', `${referenceHeight}px`);
+      }
     }
+
+    actionRow.appendChild(control);
+    updateControlLabel(control);
   }
 
-  async function handleAIReplyGeneration(textarea, tone, btnEl) {
-    if (!userConfig.geminiApiKey) {
-      alert('[X-Pro Studio] Please enter your free Gemini API Key in the X-Pro Studio extension popup!');
+  function findNativeToolbar(editor) {
+    const composer = editor.closest([
+      'div[data-testid="tweetTextarea_0_Group"]',
+      'div[data-testid="Inline-Reply"]',
+      'div[role="dialog"]',
+      'form',
+      'div[data-testid="cellInnerOneOrMore"]'
+    ].join(', '));
+
+    return composer ? composer.querySelector('div[data-testid="toolBar"]') : null;
+  }
+
+  function findNativeActionRow(toolbar) {
+    const nativeGroup = toolbar.querySelector('div[role="group"]');
+    if (nativeGroup && nativeGroup.querySelector('button')) return nativeGroup;
+
+    const firstButton = toolbar.querySelector('button');
+    let candidate = firstButton ? firstButton.parentElement : null;
+
+    while (candidate && candidate !== toolbar) {
+      const display = window.getComputedStyle(candidate).display;
+      const containsMultipleButtons = candidate.querySelectorAll('button').length > 1;
+      if (containsMultipleButtons && (display === 'flex' || display === 'inline-flex')) {
+        return candidate;
+      }
+      candidate = candidate.parentElement;
+    }
+
+    return toolbar;
+  }
+
+  function getConfiguredTone() {
+    return TONES[userConfig.aiTone] ? userConfig.aiTone : 'agreeable';
+  }
+
+  function updateControlLabel(control) {
+    const tone = TONES[getConfiguredTone()];
+    const button = control.querySelector('.xpro-ai-generate');
+    button.setAttribute('aria-label', `Generate ${tone.label.toLowerCase()} AI reply`);
+    button.title = `AI reply · ${tone.label}`;
+  }
+
+  function toggleToneMenu(editor, anchor, control) {
+    if (openToneMenu && openToneMenu.anchor === anchor) {
+      closeMenu();
       return;
     }
 
-    const originalText = btnEl.innerHTML;
-    btnEl.innerHTML = `${SVG_ICONS.sparkles}<span>Thinking...</span>`;
-    btnEl.disabled = true;
+    closeMenu();
+
+    const menu = document.createElement('div');
+    menu.className = 'xpro-ai-tone-menu';
+    menu.setAttribute('role', 'menu');
+    menu.setAttribute('aria-label', 'AI reply tone');
+
+    const configuredTone = getConfiguredTone();
+    menu.innerHTML = `
+      <div class="xpro-ai-menu-heading">Reply tone</div>
+      ${Object.entries(TONES).map(([id, tone]) => `
+        <button type="button" class="xpro-ai-tone-option" role="menuitem" data-tone="${id}">
+          <span class="xpro-ai-tone-copy">
+            <span class="xpro-ai-tone-label">${tone.label}</span>
+            <span class="xpro-ai-tone-description">${tone.description}</span>
+          </span>
+          <span class="xpro-ai-default-mark"${id === configuredTone ? '' : ' hidden'}>${ICONS.check}</span>
+        </button>
+      `).join('')}
+    `;
+
+    menu.addEventListener('click', (event) => {
+      const option = event.target.closest('.xpro-ai-tone-option');
+      if (!option) return;
+      event.preventDefault();
+      event.stopPropagation();
+
+      const tone = option.dataset.tone;
+      closeMenu();
+      generateReply(editor, tone, control);
+    });
+
+    document.body.appendChild(menu);
+    anchor.setAttribute('aria-expanded', 'true');
+    openToneMenu = { menu, anchor };
+    positionFloatingElement(menu, anchor);
+
+    const firstOption = menu.querySelector('.xpro-ai-tone-option');
+    if (firstOption) firstOption.focus({ preventScroll: true });
+  }
+
+  function closeMenu() {
+    if (!openToneMenu) return;
+    openToneMenu.anchor.setAttribute('aria-expanded', 'false');
+    openToneMenu.menu.remove();
+    openToneMenu = null;
+  }
+
+  function positionFloatingElement(element, anchor) {
+    const rect = anchor.getBoundingClientRect();
+    const width = Math.min(element.offsetWidth, window.innerWidth - 16);
+    const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
+    const top = Math.max(8, rect.top - element.offsetHeight - 8);
+    element.style.left = `${left}px`;
+    element.style.top = `${top}px`;
+  }
+
+  async function generateReply(editor, toneId, control) {
+    if (!userConfig.geminiApiKey) {
+      showFeedback(control, 'Add your Gemini API key in X-Pro Studio settings.', 'error');
+      return;
+    }
+
+    if (activeRequest) activeRequest.abort();
+    const request = new AbortController();
+    activeRequest = request;
+
+    closeMenu();
+    setLoading(control, true);
 
     try {
-      // Extract target tweet text
-      const tweetElement = textarea.closest('article, div[data-testid="tweet"]') || document.querySelector('article[data-testid="tweet"]');
-      let tweetText = '';
-      let authorName = '';
+      const context = extractTweetContext(editor);
+      const draft = getEditorText(editor);
+      const reply = await generateGeminiReply({
+        ...context,
+        draft,
+        toneId,
+        apiKey: userConfig.geminiApiKey,
+        signal: request.signal
+      });
 
-      if (tweetElement) {
-        const textEl = tweetElement.querySelector('div[data-testid="tweetText"]');
-        if (textEl) tweetText = textEl.innerText;
-
-        const authorEl = tweetElement.querySelector('div[data-testid="User-Name"]');
-        if (authorEl) authorName = authorEl.innerText.split('\n')[0];
+      const inserted = await insertTextIntoXEditor(editor, reply);
+      if (!inserted) {
+        throw new Error('X did not accept the generated reply.');
       }
 
-      const replyText = await generateGeminiReply(tweetText, authorName, tone, userConfig.geminiApiKey);
-      if (replyText) {
-        const inserted = await insertTextIntoXEditor(textarea, replyText);
-        if (!inserted) {
-          throw new Error('X reply editor rejected the generated text');
-        }
+      editor.focus({ preventScroll: true });
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        console.error('[X-Pro Studio] AI reply error:', error);
+        showFeedback(control, error.message || 'Could not generate a reply. Try again.', 'error');
       }
-    } catch (err) {
-      console.error('[X-Pro Studio] Gemini API error:', err);
-      alert('[X-Pro Studio] Failed to generate AI reply. Check your Gemini API Key in popup settings.');
     } finally {
-      btnEl.innerHTML = originalText;
-      btnEl.disabled = false;
+      if (activeRequest === request) {
+        activeRequest = null;
+      }
+      setLoading(control, false);
     }
   }
 
-  async function generateGeminiReply(tweetText, authorName, tone, apiKey) {
-    const prompt = `You are writing a sharp, engaging X.com (Twitter) reply.
-Target Author: ${authorName || 'a creator'}
-Target Tweet: "${tweetText || 'interesting post'}"
-Reply Tone Style: ${tone}
+  function setLoading(control, isLoading) {
+    control.classList.toggle('is-loading', isLoading);
+    control.setAttribute('aria-busy', String(isLoading));
+    control.querySelectorAll('button').forEach((button) => {
+      button.disabled = isLoading;
+    });
+  }
 
-Rules:
-1. Keep the reply under 220 characters.
-2. Match natural human Twitter vibe (authentic, insightful, no robotic cliché).
-3. Do NOT use hashtags unless relevant.
-4. Output ONLY the raw reply text. No quotes.`;
+  function showFeedback(control, message, type) {
+    document.querySelectorAll('.xpro-ai-feedback').forEach((node) => node.remove());
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
+    const feedback = document.createElement('div');
+    feedback.className = `xpro-ai-feedback is-${type}`;
+    feedback.setAttribute('role', type === 'error' ? 'alert' : 'status');
+    feedback.textContent = message;
+    document.body.appendChild(feedback);
 
-    const res = await fetch(url, {
+    const anchor = control.querySelector('.xpro-ai-generate');
+    positionFloatingElement(feedback, anchor);
+    window.setTimeout(() => feedback.remove(), 4500);
+  }
+
+  function extractTweetContext(editor) {
+    const candidates = [];
+    const directArticle = editor.closest('article[data-testid="tweet"]');
+    if (directArticle) candidates.push(directArticle);
+
+    const dialog = editor.closest('div[role="dialog"]');
+    if (dialog) {
+      dialog.querySelectorAll('article[data-testid="tweet"], div[data-testid="tweet"]').forEach((tweet) => {
+        if (!tweet.contains(editor)) candidates.push(tweet);
+      });
+    }
+
+    const cell = editor.closest('div[data-testid="cellInnerOneOrMore"]');
+    if (cell) {
+      const tweet = cell.querySelector('article[data-testid="tweet"], div[data-testid="tweet"]');
+      if (tweet) candidates.push(tweet);
+    }
+
+    const tweet = candidates.find((candidate) => candidate.querySelector('div[data-testid="tweetText"]'));
+    if (!tweet) return { tweetText: '', authorName: '', authorHandle: '' };
+
+    const textElement = tweet.querySelector('div[data-testid="tweetText"]');
+    const authorElement = tweet.querySelector('div[data-testid="User-Name"]');
+    const authorLines = authorElement ? authorElement.innerText.split('\n').map((line) => line.trim()).filter(Boolean) : [];
+
+    return {
+      tweetText: textElement ? textElement.innerText.trim() : '',
+      authorName: authorLines[0] || '',
+      authorHandle: authorLines.find((line) => line.startsWith('@')) || ''
+    };
+  }
+
+  async function generateGeminiReply({ tweetText, authorName, authorHandle, draft, toneId, apiKey, signal }) {
+    const tone = TONES[toneId] || TONES.agreeable;
+    const prompt = `Write one natural X reply.
+
+Post author: ${authorName || 'Unknown'} ${authorHandle || ''}
+Post: ${tweetText || 'No post text was available.'}
+${draft ? `Current draft to improve: ${draft}` : ''}
+Tone: ${tone.label} — ${tone.description}
+
+Requirements:
+- Return only the reply text, with no quotes, labels, or markdown.
+- Keep it under ${MAX_REPLY_LENGTH} characters.
+- Be specific to the post. Add a real observation instead of paraphrasing it.
+- Sound like a person on X: concise, conversational, and confident.
+- Do not start with generic filler such as "So true", "Absolutely", or "Great point".
+- Do not use hashtags, em dashes, or more than one emoji.
+- Never repeat a sentence or the completed reply.`;
+
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      signal,
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey
+      },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
         generationConfig: {
-          temperature: 0.7,
-          maxOutputTokens: 100
+          maxOutputTokens: 120
         }
       })
     });
 
-    if (!res.ok) {
-      throw new Error(`API responded with status ${res.status}`);
+    if (!response.ok) {
+      let apiMessage = '';
+      try {
+        const errorBody = await response.json();
+        apiMessage = errorBody.error && errorBody.error.message ? errorBody.error.message : '';
+      } catch (_) {
+        apiMessage = '';
+      }
+
+      if (response.status === 429) throw new Error('Gemini rate limit reached. Try again shortly.');
+      if (response.status === 400 || response.status === 401 || response.status === 403) {
+        throw new Error('Gemini API key or request is invalid. Check extension settings.');
+      }
+      throw new Error(apiMessage || 'Gemini could not generate a reply.');
     }
 
-    const data = await res.json();
-    if (data.candidates && data.candidates[0] && data.candidates[0].content) {
-      return removeExactRepeatedReply(data.candidates[0].content.parts[0].text);
+    const data = await response.json();
+    const rawReply = data.candidates && data.candidates[0] && data.candidates[0].content
+      ? data.candidates[0].content.parts.map((part) => part.text || '').join('')
+      : '';
+    const reply = cleanGeneratedReply(rawReply);
+
+    if (!reply) throw new Error('Gemini returned an empty reply. Try again.');
+    return reply;
+  }
+
+  function cleanGeneratedReply(text) {
+    let reply = String(text || '')
+      .trim()
+      .replace(/^```(?:text)?\s*/i, '')
+      .replace(/\s*```$/, '')
+      .trim();
+
+    if ((reply.startsWith('"') && reply.endsWith('"')) ||
+        (reply.startsWith('“') && reply.endsWith('”'))) {
+      reply = reply.slice(1, -1).trim();
     }
-    return null;
+
+    reply = removeExactRepeatedReply(reply)
+      .replace(/[ \t]+/g, ' ')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+
+    if (Array.from(reply).length > MAX_REPLY_LENGTH) {
+      const shortened = Array.from(reply).slice(0, MAX_REPLY_LENGTH - 1).join('');
+      const lastSpace = shortened.lastIndexOf(' ');
+      reply = `${shortened.slice(0, lastSpace > 180 ? lastSpace : shortened.length).trim()}…`;
+    }
+
+    return reply;
   }
 
   function removeExactRepeatedReply(text) {
     const reply = text.trim();
 
-    // Defensive guard for an occasional model response containing the same
-    // completed reply twice. Only collapse substantial, exactly equal halves.
     for (const separator of ['', ' ', '\n', '\n\n']) {
       const contentLength = reply.length - separator.length;
       if (contentLength < 60 || contentLength % 2 !== 0) continue;
@@ -196,23 +451,20 @@ Rules:
     return reply;
   }
 
-  async function insertTextIntoXEditor(textarea, text) {
-    if (!textarea || !text) return false;
+  async function insertTextIntoXEditor(editor, text) {
+    if (!editor || !text) return false;
 
-    // Always write through X's actual editing host. Writing into one of its
-    // DraftJS child blocks changes the DOM without updating the editor state,
-    // which leaves the text looking like a placeholder.
-    const editable = textarea.matches('[role="textbox"][contenteditable="true"]')
-      ? textarea
-      : textarea.querySelector('div[role="textbox"][contenteditable="true"]');
-
+    const editable = editor.matches('[role="textbox"][contenteditable="true"]')
+      ? editor
+      : editor.querySelector('div[role="textbox"][contenteditable="true"]');
     if (!editable) return false;
 
     editable.focus({ preventScroll: true });
 
-    // Keep DraftJS' selection in sync when replacing an existing suggestion.
-    if (editable.textContent.trim()) {
+    if (getEditorText(editable)) {
       const selection = window.getSelection();
+      if (!selection) return false;
+
       const range = document.createRange();
       range.selectNodeContents(editable);
       selection.removeAllRanges();
@@ -221,14 +473,9 @@ Rules:
       await nextFrame();
     }
 
-    // A synthetic paste has no browser default action, so only X's controlled
-    // editor updates its state. execCommand('insertText') is intentionally not
-    // used here: Chromium mutates the DOM and DraftJS applies the same input a
-    // second time, producing two replies joined together.
     if (typeof DataTransfer === 'function' && typeof ClipboardEvent === 'function') {
       const clipboardData = new DataTransfer();
       clipboardData.setData('text/plain', text);
-
       editable.dispatchEvent(new ClipboardEvent('paste', {
         bubbles: true,
         cancelable: true,
@@ -240,8 +487,7 @@ Rules:
       if (getEditorText(editable) === text) return true;
     }
 
-    // Fallback for a future X editor which does not handle synthetic paste.
-    // This event also has no native DOM insertion, avoiding the double-write.
+    if (typeof InputEvent !== 'function') return false;
     editable.dispatchEvent(new InputEvent('beforeinput', {
       bubbles: true,
       cancelable: true,
@@ -262,7 +508,19 @@ Rules:
     return new Promise((resolve) => requestAnimationFrame(resolve));
   }
 
-  // Initialize
+  document.addEventListener('click', (event) => {
+    if (openToneMenu && !openToneMenu.menu.contains(event.target) && event.target !== openToneMenu.anchor) {
+      closeMenu();
+    }
+  }, true);
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeMenu();
+  });
+
+  window.addEventListener('resize', closeMenu);
+  window.addEventListener('scroll', closeMenu, true);
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', watchForReplyBoxes);
   } else {

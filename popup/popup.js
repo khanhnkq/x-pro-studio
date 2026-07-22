@@ -9,7 +9,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     enableTweetExporter: true
   };
 
-  const config = await chrome.storage.local.get(defaultConfig);
+  const storage = globalThis.chrome?.storage?.local;
+  const config = storage
+    ? await storage.get(defaultConfig)
+    : { ...defaultConfig };
 
   const geminiApiKey = document.getElementById('geminiApiKey');
   const toggleKeyVis = document.getElementById('toggleKeyVis');
@@ -19,50 +22,60 @@ document.addEventListener('DOMContentLoaded', async () => {
   const hideViewCounts = document.getElementById('hideViewCounts');
   const enableBestTweetsSidebar = document.getElementById('enableBestTweetsSidebar');
   const enableTweetExporter = document.getElementById('enableTweetExporter');
+  const statusBadge = document.getElementById('statusBadge');
+  const statusText = document.getElementById('statusText');
+
+  const save = (value) => storage?.set(value);
+  const updateKeyStatus = (apiKey) => {
+    const hasKey = Boolean(apiKey.trim());
+    statusBadge.classList.toggle('connected', hasKey);
+    statusText.textContent = hasKey ? 'API key đã lưu' : 'Cần API key';
+  };
 
   geminiApiKey.value = config.geminiApiKey || '';
   aiTone.value = config.aiTone || 'agreeable';
-  hidePromotedAds.checked = !!config.hidePromotedAds;
-  hideRightSidebar.checked = !!config.hideRightSidebar;
-  hideViewCounts.checked = !!config.hideViewCounts;
-  enableBestTweetsSidebar.checked = !!config.enableBestTweetsSidebar;
-  enableTweetExporter.checked = !!config.enableTweetExporter;
+  hidePromotedAds.checked = Boolean(config.hidePromotedAds);
+  hideRightSidebar.checked = Boolean(config.hideRightSidebar);
+  hideViewCounts.checked = Boolean(config.hideViewCounts);
+  enableBestTweetsSidebar.checked = Boolean(config.enableBestTweetsSidebar);
+  enableTweetExporter.checked = Boolean(config.enableTweetExporter);
+  updateKeyStatus(geminiApiKey.value);
 
-  // Toggle API key visibility
   toggleKeyVis.addEventListener('click', () => {
-    if (geminiApiKey.type === 'password') {
-      geminiApiKey.type = 'text';
-    } else {
-      geminiApiKey.type = 'password';
-    }
+    const revealKey = geminiApiKey.type === 'password';
+    geminiApiKey.type = revealKey ? 'text' : 'password';
+    toggleKeyVis.setAttribute('aria-pressed', String(revealKey));
+    toggleKeyVis.setAttribute('aria-label', revealKey ? 'Ẩn API key' : 'Hiện API key');
+    geminiApiKey.focus();
   });
 
-  // Save changes automatically
-  geminiApiKey.addEventListener('input', (e) => {
-    chrome.storage.local.set({ geminiApiKey: e.target.value.trim() });
+  geminiApiKey.addEventListener('input', (event) => {
+    const apiKey = event.target.value.trim();
+    save({ geminiApiKey: apiKey });
+    updateKeyStatus(apiKey);
   });
 
-  aiTone.addEventListener('change', (e) => {
-    chrome.storage.local.set({ aiTone: e.target.value });
+  aiTone.addEventListener('change', (event) => {
+    save({ aiTone: event.target.value });
   });
 
-  hidePromotedAds.addEventListener('change', (e) => {
-    chrome.storage.local.set({ hidePromotedAds: e.target.checked });
+  hidePromotedAds.addEventListener('change', (event) => {
+    save({ hidePromotedAds: event.target.checked });
   });
 
-  hideRightSidebar.addEventListener('change', (e) => {
-    chrome.storage.local.set({ hideRightSidebar: e.target.checked });
+  hideRightSidebar.addEventListener('change', (event) => {
+    save({ hideRightSidebar: event.target.checked });
   });
 
-  hideViewCounts.addEventListener('change', (e) => {
-    chrome.storage.local.set({ hideViewCounts: e.target.checked });
+  hideViewCounts.addEventListener('change', (event) => {
+    save({ hideViewCounts: event.target.checked });
   });
 
-  enableBestTweetsSidebar.addEventListener('change', (e) => {
-    chrome.storage.local.set({ enableBestTweetsSidebar: e.target.checked });
+  enableBestTweetsSidebar.addEventListener('change', (event) => {
+    save({ enableBestTweetsSidebar: event.target.checked });
   });
 
-  enableTweetExporter.addEventListener('change', (e) => {
-    chrome.storage.local.set({ enableTweetExporter: e.target.checked });
+  enableTweetExporter.addEventListener('change', (event) => {
+    save({ enableTweetExporter: event.target.checked });
   });
 });

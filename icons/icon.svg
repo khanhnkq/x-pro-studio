@@ -1,5 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
-  <rect width="128" height="128" rx="28" fill="#000000"/>
-  <path d="M96 24h18l-39.3 45 46.2 61h-36.2l-28.3-37.1L23.2 130H5.2l42.1-48.2L3 24h37.1l25.6 33.9z" fill="#1D9BF0"/>
-  <path d="M78 104h10L39 34H28z" fill="#ffffff" opacity="0.9"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="512" height="512" role="img" aria-labelledby="title">
+  <title id="title">X-Pro Studio</title>
+  <rect width="128" height="128" fill="#0F1419"/>
+  <path fill="#1D9BF0" d="M24 29h29l20 20-12 12-16-16H24l15 15-12 12L7 52a12 12 0 0 1 0-17l6-6h11Zm80 70H75L55 79l12-12 16 16h21L89 68l12-12 20 20a12 12 0 0 1 0 17l-6 6h-11Z"/>
+  <path fill="#1D9BF0" d="m88 29 12 12-60 60-12-12 60-60Z"/>
+  <path fill="#EFF3F4" d="M91 13c1.1 8.1 7.5 14.5 15.6 15.6C98.5 29.7 92.1 36.1 91 44.2 89.9 36.1 83.5 29.7 75.4 28.6 83.5 27.5 89.9 21.1 91 13Z"/>
 </svg>
