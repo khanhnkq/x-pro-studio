@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "X-Pro Studio (Smart AI Reply & Toolkit for X)",
+  "version": "1.0.1",
+  "description": "Smart AI Reply Generator (Gemini 3.5 Flash Lite), Minimalist Focus Mode, Best Tweets Sidebar, and 1-Click Tweet Exporter for X.com",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://x.com/*",
+    "https://twitter.com/*",
+    "https://generativelanguage.googleapis.com/*"
+  ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*"
+      ],
+      "css": ["content/styles.css"],
+      "js": [
+        "content/minimalist-cleaner.js",
+        "content/ai-reply-injector.js",
+        "content/profile-sidebar.js",
+        "content/tweet-exporter.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

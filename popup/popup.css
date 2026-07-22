@@ -1,0 +1,253 @@
+/* X-Pro Studio Popup CSS (Strict X Native Dark Mode Design System) */
+@font-face {
+  font-family: 'TwitterChirp';
+  src: local('TwitterChirp'), local('System-UI');
+  font-weight: 400 700;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  width: 360px;
+  background-color: #000000;
+  color: #F7F9F9;
+  font-family: 'TwitterChirp', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Header */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #2f3336;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.x-logo {
+  color: #F7F9F9;
+}
+
+.brand-title {
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.2px;
+}
+
+.pro-badge {
+  background: rgba(29, 155, 240, 0.15);
+  color: #1D9BF0;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 9999px;
+  border: 1px solid rgba(29, 155, 240, 0.3);
+}
+
+.status-indicator {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background-color: rgba(0, 186, 124, 0.15);
+  color: #00BA7C;
+}
+
+/* Cards */
+.card {
+  background-color: #16181C;
+  border-radius: 16px;
+  padding: 14px;
+  border: 1px solid #2f3336;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  color: #1D9BF0;
+}
+
+.card-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #F7F9F9;
+}
+
+.card-desc {
+  font-size: 12px;
+  color: #71767B;
+  margin-bottom: 12px;
+}
+
+/* Inputs & Form */
+.input-group {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.input-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #71767B;
+}
+
+.password-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-field, .select-field {
+  width: 100%;
+  background-color: #000000;
+  border: 1px solid #333639;
+  color: #F7F9F9;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.input-field:focus, .select-field:focus {
+  border-color: #1D9BF0;
+}
+
+.btn-icon {
+  position: absolute;
+  right: 8px;
+  background: none;
+  border: none;
+  color: #71767B;
+  cursor: pointer;
+}
+
+.link-hint {
+  font-size: 11px;
+  color: #1D9BF0;
+  text-decoration: none;
+  margin-top: 2px;
+}
+
+.link-hint:hover {
+  text-decoration: underline;
+}
+
+/* Setting Rows & Switches */
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.setting-row:last-child {
+  border-bottom: none;
+}
+
+.setting-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.setting-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #F7F9F9;
+}
+
+.setting-desc {
+  font-size: 11px;
+  color: #71767B;
+}
+
+/* Switch Slider */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 36px;
+  height: 20px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #333639;
+  transition: .2s ease;
+  border-radius: 9999px;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 14px;
+  width: 14px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: .2s ease;
+  border-radius: 50%;
+}
+
+input:checked + .slider {
+  background-color: #1D9BF0;
+}
+
+input:checked + .slider:before {
+  transform: translateX(16px);
+}
+
+/* Footer */
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #71767B;
+  padding-top: 4px;
+}
+
+.footer a {
+  color: #1D9BF0;
+  text-decoration: none;
+}
+
+.footer a:hover {
+  text-decoration: underline;
+}

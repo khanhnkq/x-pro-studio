@@ -1,0 +1,217 @@
+/* X-Pro Studio Content Styles (Strict X Native Design Rules) */
+
+/* AI Reply Toolbar & Flex Alignment Fix */
+.xpro-ai-toolbar {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  padding: 8px 12px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  margin-top: 4px !important;
+  box-sizing: border-box !important;
+}
+
+
+
+.xpro-ai-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  background-color: rgba(29, 155, 240, 0.1) !important;
+  color: #1D9BF0 !important;
+  border: 1px solid rgba(29, 155, 240, 0.25) !important;
+  padding: 0 12px !important;
+  height: 32px !important;
+  border-radius: 9999px !important;
+  font-family: 'TwitterChirp', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  user-select: none !important;
+  box-sizing: border-box !important;
+  vertical-align: middle !important;
+}
+
+.xpro-ai-btn svg {
+  display: block !important;
+  flex-shrink: 0 !important;
+  width: 16px !important;
+  height: 16px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.xpro-ai-btn span {
+  display: inline-block !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.xpro-ai-btn:hover {
+  background-color: rgba(29, 155, 240, 0.2) !important;
+  border-color: #1D9BF0 !important;
+  transform: translateY(-1px) !important;
+}
+
+.xpro-ai-btn:disabled {
+  opacity: 0.6 !important;
+  cursor: not-allowed !important;
+}
+
+/* Best Tweets Native Pill Button */
+.xpro-native-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: transparent;
+  color: #F7F9F9;
+  border: 1px solid #536471;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  font-family: 'TwitterChirp', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-left: 8px;
+  transition: background-color 0.2s ease;
+}
+
+.xpro-native-pill-btn:hover {
+  background-color: rgba(239, 243, 244, 0.1);
+}
+
+/* 1-Click Export Camera Button */
+.xpro-export-btn-wrapper {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+}
+
+.xpro-export-btn {
+  background: none;
+  border: none;
+  color: #71767B;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.xpro-export-btn:hover {
+  color: #1D9BF0;
+  background-color: rgba(29, 155, 240, 0.1);
+}
+
+/* Modal Overlay & Card */
+.xpro-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(91, 112, 131, 0.4);
+  backdrop-filter: blur(4px);
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.xpro-modal-card {
+  width: 520px;
+  max-width: 90vw;
+  max-height: 80vh;
+  background-color: #000000;
+  border: 1px solid #2f3336;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+}
+
+.xpro-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #2f3336;
+}
+
+.xpro-modal-header h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #F7F9F9;
+}
+
+.xpro-modal-close {
+  background: none;
+  border: none;
+  color: #71767B;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.xpro-modal-close:hover {
+  color: #F7F9F9;
+}
+
+.xpro-modal-body {
+  padding: 16px 20px;
+  overflow-y: auto;
+}
+
+.xpro-modal-hint {
+  font-size: 13px;
+  color: #71767B;
+  margin-bottom: 12px;
+}
+
+.xpro-tweet-item {
+  background-color: #16181C;
+  border: 1px solid #2f3336;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.xpro-tweet-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.xpro-tweet-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: #1D9BF0;
+  background: rgba(29, 155, 240, 0.12);
+  padding: 2px 8px;
+  border-radius: 9999px;
+}
+
+.xpro-tweet-date {
+  font-size: 11px;
+  color: #71767B;
+}
+
+.xpro-tweet-content {
+  font-size: 14px;
+  color: #F7F9F9;
+  line-height: 1.4;
+}
+
+.xpro-tweet-placeholder {
+  text-align: center;
+  color: #71767B;
+  padding: 30px 0;
+}
