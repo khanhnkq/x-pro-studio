@@ -6,6 +6,8 @@
 
 > **X-Pro Studio** is a high-performance **Chrome Extension (Manifest V3)** designed for X.com (Twitter) power users, creators, and founders. Features include **Instant Smart AI Reply Generator (Gemini 3.5 Flash Lite)**, **Minimalist Focus Mode UI Cleaner**, **Best Tweets Profile Sidebar (Twemex Alternative)**, and **1-Click Tweet Canvas Exporter**.
 
+> Roadmap: [X-Pro Studio Pro — All-in-One](x-pro-studio-pro-roadmap.md)
+
 ---
 
 ## ✨ Features Breakdown
@@ -58,17 +60,26 @@
 ```
 x-pro-studio/
 ├── manifest.json            # Chrome Manifest V3 Configuration
+├── background/
+│   └── service-worker.js    # Config migration & runtime message router
+├── core/
+│   ├── config.js            # Shared schema, defaults & validation
+│   ├── messaging.js         # Popup/content/background message bus
+│   └── storage.js           # Versioned Chrome storage adapter
 ├── popup/
 │   ├── popup.html           # X Native Dark Mode Settings Interface
 │   ├── popup.css            # X Design System (Chirp font, #000000 Pitch Black)
 │   └── popup.js             # Storage Sync & Gemini API Key Manager
 ├── content/
+│   ├── core/                # Shared DOM adapter & feature registry
+│   ├── bootstrap.js         # Starts the content runtime
 │   ├── ai-reply-injector.js # Smart AI Reply Engine (gemini-3.5-flash-lite & SVG Icons)
 │   ├── minimalist-cleaner.js# Focus Mode UI Cleaner & Ad Blocker
 │   ├── profile-sidebar.js   # Twemex-style Best Tweets Profile Sidebar
 │   ├── tweet-exporter.js    # 1-Click Tweet to Gradient PNG Canvas Exporter
 │   └── styles.css           # Native X Injected Elements Styling
 ├── icons/                   # SVG & PNG Icons (16px, 48px, 128px)
+├── x-pro-studio-pro-roadmap.md # Versioned all-in-one roadmap
 └── README.md                # Project Documentation
 ```
 

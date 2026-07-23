@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X-Pro Studio Focus Mode fixture</title>
+  <style>
+    :root { --bg: #000; --panel: #000; --text: #e7e9ea; --muted: #71767b; --border: #2f3336; }
+    html[data-theme="dim"] { --bg: #15202b; --panel: #15202b; --text: #f7f9f9; --muted: #8b98a5; --border: #38444d; }
+    html[data-theme="light"] { --bg: #fff; --panel: #fff; --text: #0f1419; --muted: #536471; --border: #eff3f4; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .fixture-toolbar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 8px 16px; border-bottom: 1px solid var(--border); background: var(--panel); }
+    .fixture-toolbar strong { margin-right: auto; }
+    button, select { padding: 7px 11px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--text); }
+    .layout { width: min(990px, 100%); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 600px) 350px; gap: 28px; }
+    main { border-inline: 1px solid var(--border); }
+    article { padding: 14px 16px; border-bottom: 1px solid var(--border); background: var(--panel); }
+    .user { font-weight: 700; }
+    .handle, .meta, [data-testid="socialContext"] { color: var(--muted); }
+    [data-testid="tweetText"] { margin: 5px 0 12px; font-size: 17px; }
+    [role="group"] { display: flex; gap: 30px; color: var(--muted); }
+    [role="group"] a { color: inherit; text-decoration: none; }
+    aside { padding-top: 12px; }
+    .sidebar-card { padding: 14px; border: 1px solid var(--border); border-radius: 16px; background: var(--panel); }
+    .sidebar-card h2 { margin: 0 0 10px; font-size: 20px; }
+    @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } aside { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="fixture-toolbar">
+    <strong>Focus Mode · <span id="routeLabel">Home</span></strong>
+    <select id="themeSelect" aria-label="Theme">
+      <option value="dark">Dark</option>
+      <option value="dim">Dim</option>
+      <option value="light">Light</option>
+    </select>
+    <button type="button" data-setting="hidePromotedAds">Ads: on</button>
+    <button type="button" data-setting="hideRightSidebar">Sidebar: on</button>
+    <button type="button" data-setting="hideViewCounts">Views: on</button>
+  </div>
+
+  <div class="layout">
+    <main data-testid="primaryColumn">
+      <div data-testid="cellInnerOneOrMore">
+        <article data-testid="tweet">
+          <div class="user">Khanh <span class="handle">@khanhnkq · 2m</span></div>
+          <div data-testid="tweetText">A normal post must stay visible when Focus Mode is enabled.</div>
+          <div role="group"><span>12 replies</span><span>31 reposts</span><span>180 likes</span><a href="/khanhnkq/status/1/analytics">4.2K views</a></div>
+        </article>
+      </div>
+
+      <div data-testid="cellInnerOneOrMore">
+        <article data-testid="tweet">
+          <div data-testid="placementTracking"><div data-testid="socialContext">Promoted</div></div>
+          <div class="user">Acme <span class="handle">@acme</span></div>
+          <div data-testid="tweetText">This paid placement should disappear.</div>
+          <div role="group"><span>2 replies</span><span>9 likes</span><a href="/acme/status/2/analytics">900 views</a></div>
+        </article>
+      </div>
+
+      <div data-testid="cellInnerOneOrMore">
+        <article data-testid="tweet">
+          <div data-testid="socialContext">Được quảng bá</div>
+          <div class="user">Thương hiệu <span class="handle">@brand</span></div>
+          <div data-testid="tweetText">Quảng cáo tiếng Việt cũng phải được nhận diện.</div>
+          <div role="group"><span>3 replies</span><span>14 likes</span><a href="/brand/status/3/analytics">1K views</a></div>
+        </article>
+      </div>
+
+      <div data-testid="cellInnerOneOrMore">
+        <article data-testid="tweet">
+          <div class="user">Builder <span class="handle">@builder</span></div>
+          <div data-testid="tweetText"><span>Promoted</span> is part of this normal post and must not trigger the filter.</div>
+          <div role="group"><span>5 replies</span><span>42 likes</span><a href="/builder/status/4/analytics">2K views</a></div>
+        </article>
+      </div>
+    </main>
+
+    <aside data-testid="sidebarColumn">
+      <div class="sidebar-card">
+        <h2>What’s happening</h2>
+        <p>Trending and Who to follow content.</p>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    window.XPro = { registerFeature(feature) { window.focusFeature = feature; } };
+  </script>
+  <script src="../content/core/dom-adapter.js"></script>
+  <script src="../content/minimalist-cleaner.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const theme = params.get('theme') || 'dark';
+    const route = params.get('route') || 'Home';
+    document.documentElement.dataset.theme = theme;
+    document.getElementById('themeSelect').value = theme;
+    document.getElementById('routeLabel').textContent = route;
+
+    const settings = {
+      hidePromotedAds: true,
+      hideRightSidebar: true,
+      hideViewCounts: true
+    };
+    const dom = XProPlatform.createDomAdapter({ rootNode: document, MutationObserverClass: MutationObserver });
+    window.focusCleanup = window.focusFeature.start({ dom, config: settings });
+
+    document.getElementById('themeSelect').addEventListener('change', (event) => {
+      document.documentElement.dataset.theme = event.target.value;
+    });
+    document.querySelectorAll('[data-setting]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const key = button.dataset.setting;
+        settings[key] = !settings[key];
+        button.textContent = `${button.textContent.split(':')[0]}: ${settings[key] ? 'on' : 'off'}`;
+        window.focusFeature.onConfigChange(settings);
+      });
+    });
+  </script>
+</body>
+</html>

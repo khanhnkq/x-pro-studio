@@ -225,154 +225,882 @@
 }
 
 /* Best Tweets Native Pill Button */
+.xpro-best-tweets-btn-wrapper {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  align-self: flex-start !important;
+  flex: 0 0 auto !important;
+  height: var(--xpro-profile-action-height, 34px) !important;
+  margin-left: 8px !important;
+  padding: 0 !important;
+  transform: translateY(var(--xpro-profile-action-offset-y, 0px)) !important;
+}
+
 .xpro-native-pill-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background-color: transparent;
-  color: #F7F9F9;
-  border: 1px solid #536471;
-  padding: 6px 14px;
-  border-radius: 9999px;
-  font-family: 'TwitterChirp', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  margin-left: 8px;
-  transition: background-color 0.2s ease;
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 14px !important;
+  background-color: transparent !important;
+  color: var(--xpro-profile-action-color, #F7F9F9) !important;
+  border: 1px solid var(--xpro-profile-action-border, #536471) !important;
+  border-radius: 9999px !important;
+  font-family: 'TwitterChirp', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  line-height: 20px !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  transition: background-color 0.2s ease !important;
 }
 
 .xpro-native-pill-btn:hover {
-  background-color: rgba(239, 243, 244, 0.1);
+  background-color: rgba(239, 243, 244, 0.1) !important;
 }
 
 /* 1-Click Export Camera Button */
 .xpro-export-btn-wrapper {
-  display: inline-flex;
-  align-items: center;
-  margin-left: 8px;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  height: 34px !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 .xpro-export-btn {
-  background: none;
-  border: none;
-  color: #71767B;
-  cursor: pointer;
-  padding: 6px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s ease;
+  appearance: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 34px !important;
+  height: 34px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 9999px !important;
+  color: rgb(113, 118, 123) !important;
+  cursor: pointer !important;
+  transition: color 120ms ease, background-color 120ms ease !important;
 }
 
 .xpro-export-btn:hover {
-  color: #1D9BF0;
-  background-color: rgba(29, 155, 240, 0.1);
+  color: rgb(29, 155, 240) !important;
+  background-color: rgba(29, 155, 240, 0.1) !important;
 }
 
-/* Modal Overlay & Card */
+.xpro-export-btn:focus-visible {
+  outline: 2px solid rgb(29, 155, 240) !important;
+  outline-offset: 2px !important;
+}
+
+/* Tweet Export preview */
+.xpro-export-modal-overlay {
+  --xpro-export-bg: rgb(0, 0, 0);
+  --xpro-export-surface: rgb(22, 24, 28);
+  --xpro-export-text: rgb(231, 233, 234);
+  --xpro-export-muted: rgb(113, 118, 123);
+  --xpro-export-border: rgb(47, 51, 54);
+  --xpro-export-hover: rgba(239, 243, 244, 0.1);
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483647 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  padding: 20px !important;
+  background: rgba(91, 112, 131, 0.4) !important;
+  color: var(--xpro-export-text) !important;
+  font-family: 'TwitterChirp', 'TwitterChirpExtendedHeavy', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+  -webkit-font-smoothing: antialiased !important;
+}
+
+.xpro-export-modal-overlay[hidden] {
+  display: none !important;
+}
+
+.xpro-export-modal-overlay[data-xpro-theme="dim"] {
+  --xpro-export-bg: rgb(21, 32, 43);
+  --xpro-export-surface: rgb(30, 39, 50);
+  --xpro-export-text: rgb(247, 249, 249);
+  --xpro-export-muted: rgb(139, 152, 165);
+  --xpro-export-border: rgb(56, 68, 77);
+  --xpro-export-hover: rgba(255, 255, 255, 0.08);
+}
+
+.xpro-export-modal-overlay[data-xpro-theme="light"] {
+  --xpro-export-bg: rgb(255, 255, 255);
+  --xpro-export-surface: rgb(247, 249, 249);
+  --xpro-export-text: rgb(15, 20, 25);
+  --xpro-export-muted: rgb(83, 100, 113);
+  --xpro-export-border: rgb(239, 243, 244);
+  --xpro-export-hover: rgba(15, 20, 25, 0.08);
+}
+
+.xpro-export-modal-overlay,
+.xpro-export-modal-overlay * {
+  box-sizing: border-box !important;
+  font-family: 'TwitterChirp', 'TwitterChirpExtendedHeavy', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+}
+
+.xpro-export-modal {
+  display: flex !important;
+  flex-direction: column !important;
+  width: min(1040px, calc(100vw - 40px)) !important;
+  max-width: 1040px !important;
+  max-height: min(820px, calc(100dvh - 40px)) !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  background: var(--xpro-export-bg) !important;
+  color: var(--xpro-export-text) !important;
+  border: 1px solid var(--xpro-export-border) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+
+.xpro-export-modal:focus {
+  outline: none !important;
+}
+
+.xpro-export-modal-header {
+  display: flex !important;
+  align-items: center !important;
+  flex: 0 0 53px !important;
+  min-height: 53px !important;
+  padding: 0 16px !important;
+  margin: 0 !important;
+  border-bottom: 1px solid var(--xpro-export-border) !important;
+}
+
+.xpro-export-modal-close {
+  appearance: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 36px !important;
+  width: 36px !important;
+  height: 36px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  color: var(--xpro-export-text) !important;
+  border: 0 !important;
+  border-radius: 9999px !important;
+  cursor: pointer !important;
+}
+
+.xpro-export-modal-close:hover,
+.xpro-export-cancel:hover {
+  background: var(--xpro-export-hover) !important;
+}
+
+.xpro-export-modal-title {
+  margin: 0 0 0 20px !important;
+  padding: 0 !important;
+  color: var(--xpro-export-text) !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  line-height: 24px !important;
+  letter-spacing: -0.01em !important;
+}
+
+.xpro-export-size {
+  margin-left: auto !important;
+  color: var(--xpro-export-muted) !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 18px !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.xpro-export-modal-body {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 286px !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+.xpro-export-preview {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 0 !important;
+  min-height: 480px !important;
+  padding: 28px !important;
+  background: var(--xpro-export-surface) !important;
+}
+
+.xpro-export-preview-stage {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 420px !important;
+  overflow: hidden !important;
+  color: var(--xpro-export-muted) !important;
+}
+
+.xpro-export-preview-canvas {
+  display: block !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: 520px !important;
+  border-radius: 10px !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.24) !important;
+}
+
+.xpro-export-preview-stage[data-adaptive="true"] {
+  align-items: flex-start !important;
+  overflow-y: auto !important;
+  scrollbar-color: var(--xpro-export-border) transparent !important;
+  scrollbar-width: thin !important;
+}
+
+.xpro-export-preview-stage[data-adaptive="true"] .xpro-export-preview-canvas {
+  width: 100% !important;
+  max-height: none !important;
+}
+
+.xpro-export-preview-skeleton,
+.xpro-export-preview-error {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: min(520px, 100%) !important;
+  min-height: 292px !important;
+  padding: 24px !important;
+  background: color-mix(in srgb, var(--xpro-export-border) 45%, transparent) !important;
+  color: var(--xpro-export-muted) !important;
+  border-radius: 12px !important;
+  font-size: 14px !important;
+  line-height: 20px !important;
+  text-align: center !important;
+}
+
+.xpro-export-preview-skeleton {
+  animation: xpro-export-pulse 1.2s ease-in-out infinite alternate !important;
+}
+
+.xpro-export-preview-error {
+  color: rgb(244, 33, 46) !important;
+}
+
+@keyframes xpro-export-pulse {
+  from { opacity: 0.5; }
+  to { opacity: 0.9; }
+}
+
+.xpro-export-controls {
+  min-width: 0 !important;
+  padding: 20px 16px 24px !important;
+  margin: 0 !important;
+  overflow-y: auto !important;
+  background: var(--xpro-export-bg) !important;
+  border-left: 1px solid var(--xpro-export-border) !important;
+}
+
+.xpro-export-control-title {
+  margin: 0 0 10px !important;
+  padding: 0 !important;
+  color: var(--xpro-export-text) !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  line-height: 20px !important;
+}
+
+.xpro-export-control-title:not(:first-child) {
+  margin-top: 24px !important;
+}
+
+.xpro-export-option-group {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.xpro-export-option-group.is-background {
+  grid-template-columns: 1fr !important;
+}
+
+.xpro-export-option-group.is-template {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+.xpro-export-option {
+  appearance: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  min-width: 0 !important;
+  min-height: 42px !important;
+  margin: 0 !important;
+  padding: 7px 8px !important;
+  background: transparent !important;
+  color: var(--xpro-export-muted) !important;
+  border: 1px solid var(--xpro-export-border) !important;
+  border-radius: 10px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 17px !important;
+  cursor: pointer !important;
+  transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease !important;
+}
+
+.xpro-export-option:hover {
+  background: var(--xpro-export-hover) !important;
+}
+
+.xpro-export-option[aria-pressed="true"] {
+  background: rgba(29, 155, 240, 0.1) !important;
+  color: rgb(29, 155, 240) !important;
+  border-color: rgb(29, 155, 240) !important;
+}
+
+.xpro-export-aspect-icon {
+  display: block !important;
+  flex: 0 0 auto !important;
+  width: 15px !important;
+  height: 10px !important;
+  border: 1.5px solid currentColor !important;
+  border-radius: 2px !important;
+}
+
+.xpro-export-aspect-icon.is-square {
+  width: 11px !important;
+  height: 11px !important;
+}
+
+.xpro-export-aspect-icon.is-portrait {
+  width: 9px !important;
+  height: 12px !important;
+}
+
+.xpro-export-template-icon {
+  position: relative !important;
+  display: block !important;
+  flex: 0 0 16px !important;
+  width: 16px !important;
+  height: 12px !important;
+  border: 1.5px solid currentColor !important;
+  border-radius: 2px !important;
+}
+
+.xpro-export-template-icon::after {
+  content: '' !important;
+  position: absolute !important;
+  left: 3px !important;
+  right: 3px !important;
+  bottom: 2px !important;
+  height: 1.5px !important;
+  background: currentColor !important;
+}
+
+.xpro-export-template-icon.is-classic::before {
+  content: '' !important;
+  position: absolute !important;
+  top: 2px !important;
+  right: 2px !important;
+  width: 5px !important;
+  height: 4px !important;
+  background: currentColor !important;
+  border-radius: 1px !important;
+}
+
+.xpro-export-swatch {
+  display: block !important;
+  flex: 0 0 22px !important;
+  width: 22px !important;
+  height: 22px !important;
+  border: 1px solid var(--xpro-export-border) !important;
+  border-radius: 6px !important;
+}
+
+.xpro-export-swatch.is-midnight { background: linear-gradient(135deg, #0b1220, #13233d) !important; }
+.xpro-export-swatch.is-graphite { background: linear-gradient(135deg, #0f1419, #30363d) !important; }
+.xpro-export-swatch.is-paper { background: linear-gradient(135deg, #ffffff, #dbe4ea) !important; }
+
+.xpro-export-note {
+  margin: 24px 0 0 !important;
+  padding: 0 !important;
+  color: var(--xpro-export-muted) !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 16px !important;
+}
+
+.xpro-export-modal-footer {
+  display: flex !important;
+  align-items: center !important;
+  gap: 16px !important;
+  flex: 0 0 auto !important;
+  min-height: 64px !important;
+  margin: 0 !important;
+  padding: 10px 16px !important;
+  border-top: 1px solid var(--xpro-export-border) !important;
+}
+
+.xpro-export-status {
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  color: var(--xpro-export-muted) !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 18px !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+.xpro-export-status[data-state="error"] { color: rgb(244, 33, 46) !important; }
+.xpro-export-status[data-state="success"] { color: rgb(0, 186, 124) !important; }
+.xpro-export-status[data-state="warning"] { color: rgb(255, 173, 31) !important; }
+
+.xpro-export-modal-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  flex: 0 0 auto !important;
+  margin-left: auto !important;
+}
+
+.xpro-export-cancel,
+.xpro-export-download {
+  appearance: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  min-height: 40px !important;
+  margin: 0 !important;
+  padding: 0 18px !important;
+  border-radius: 9999px !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  line-height: 20px !important;
+  cursor: pointer !important;
+}
+
+.xpro-export-cancel {
+  background: transparent !important;
+  color: var(--xpro-export-text) !important;
+  border: 1px solid var(--xpro-export-border) !important;
+}
+
+.xpro-export-download {
+  background: var(--xpro-export-text) !important;
+  color: var(--xpro-export-bg) !important;
+  border: 1px solid var(--xpro-export-text) !important;
+}
+
+.xpro-export-download:hover:not(:disabled) {
+  opacity: 0.9 !important;
+}
+
+.xpro-export-download:disabled {
+  opacity: 0.5 !important;
+  cursor: default !important;
+}
+
+.xpro-export-modal-close:focus-visible,
+.xpro-export-option:focus-visible,
+.xpro-export-cancel:focus-visible,
+.xpro-export-download:focus-visible {
+  outline: 2px solid rgb(29, 155, 240) !important;
+  outline-offset: 2px !important;
+}
+
+@media (max-width: 800px) {
+  .xpro-export-modal-overlay {
+    align-items: stretch !important;
+    padding: 0 !important;
+  }
+
+  .xpro-export-modal {
+    width: 100vw !important;
+    max-width: none !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  .xpro-export-modal-body {
+    display: block !important;
+    overflow-y: auto !important;
+  }
+
+  .xpro-export-preview {
+    min-height: 340px !important;
+    padding: 16px !important;
+  }
+
+  .xpro-export-preview-stage {
+    min-height: 300px !important;
+  }
+
+  .xpro-export-preview-canvas {
+    max-height: 420px !important;
+  }
+
+  .xpro-export-controls {
+    border-top: 1px solid var(--xpro-export-border) !important;
+    border-left: 0 !important;
+  }
+
+  .xpro-export-modal-footer {
+    align-items: stretch !important;
+    flex-direction: column !important;
+  }
+
+  .xpro-export-status {
+    width: 100% !important;
+  }
+
+  .xpro-export-modal-actions {
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  .xpro-export-cancel,
+  .xpro-export-download {
+    flex: 1 1 0 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xpro-export-preview-skeleton,
+  .xpro-export-btn,
+  .xpro-export-option {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Best Tweets — X-native modal and timeline rows */
 .xpro-modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: rgba(91, 112, 131, 0.4);
-  backdrop-filter: blur(4px);
-  z-index: 2147483647;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  --xpro-modal-bg: rgb(0, 0, 0);
+  --xpro-modal-text: rgb(231, 233, 234);
+  --xpro-modal-muted: rgb(113, 118, 123);
+  --xpro-modal-border: rgb(47, 51, 54);
+  --xpro-modal-hover: rgba(239, 243, 244, 0.1);
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483647 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  padding: 16px !important;
+  background: rgba(91, 112, 131, 0.4) !important;
+  color: var(--xpro-modal-text) !important;
+  font-family: 'TwitterChirp', 'TwitterChirpExtendedHeavy', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+  -webkit-font-smoothing: antialiased !important;
+}
+
+.xpro-modal-overlay[hidden] {
+  display: none !important;
+}
+
+.xpro-modal-overlay[data-xpro-theme="dim"] {
+  --xpro-modal-bg: rgb(21, 32, 43);
+  --xpro-modal-text: rgb(247, 249, 249);
+  --xpro-modal-muted: rgb(139, 152, 165);
+  --xpro-modal-border: rgb(56, 68, 77);
+  --xpro-modal-hover: rgba(255, 255, 255, 0.08);
+}
+
+.xpro-modal-overlay[data-xpro-theme="light"] {
+  --xpro-modal-bg: rgb(255, 255, 255);
+  --xpro-modal-text: rgb(15, 20, 25);
+  --xpro-modal-muted: rgb(83, 100, 113);
+  --xpro-modal-border: rgb(239, 243, 244);
+  --xpro-modal-hover: rgba(15, 20, 25, 0.08);
+}
+
+.xpro-modal-overlay,
+.xpro-modal-overlay * {
+  box-sizing: border-box !important;
+  font-family: 'TwitterChirp', 'TwitterChirpExtendedHeavy', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
 }
 
 .xpro-modal-card {
-  width: 520px;
-  max-width: 90vw;
-  max-height: 80vh;
-  background-color: #000000;
-  border: 1px solid #2f3336;
-  border-radius: 16px;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+  display: flex !important;
+  flex-direction: column !important;
+  width: min(600px, calc(100vw - 32px)) !important;
+  max-width: 600px !important;
+  max-height: min(760px, calc(100dvh - 32px)) !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  background: var(--xpro-modal-bg) !important;
+  color: var(--xpro-modal-text) !important;
+  border: 1px solid var(--xpro-modal-border) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+
+.xpro-modal-card:focus {
+  outline: none !important;
 }
 
 .xpro-modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 20px;
-  border-bottom: 1px solid #2f3336;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  flex: 0 0 auto !important;
+  min-height: 53px !important;
+  padding: 0 16px !important;
+  margin: 0 !important;
+  background: color-mix(in srgb, var(--xpro-modal-bg) 96%, transparent) !important;
+  border: 0 !important;
 }
 
-.xpro-modal-header h3 {
-  font-size: 18px;
-  font-weight: 700;
-  color: #F7F9F9;
+.xpro-modal-title {
+  margin: 0 0 0 20px !important;
+  padding: 0 !important;
+  color: var(--xpro-modal-text) !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  line-height: 24px !important;
+  letter-spacing: -0.01em !important;
 }
 
 .xpro-modal-close {
-  background: none;
-  border: none;
-  color: #71767B;
-  font-size: 18px;
-  cursor: pointer;
+  appearance: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 36px !important;
+  width: 36px !important;
+  height: 36px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  color: var(--xpro-modal-text) !important;
+  border: 0 !important;
+  border-radius: 9999px !important;
+  cursor: pointer !important;
+  transition: background-color 120ms ease !important;
 }
 
 .xpro-modal-close:hover {
-  color: #F7F9F9;
+  background: var(--xpro-modal-hover) !important;
+}
+
+.xpro-modal-close:focus-visible,
+.xpro-tweet-item:focus-visible {
+  outline: 2px solid rgb(29, 155, 240) !important;
+  outline-offset: -2px !important;
 }
 
 .xpro-modal-body {
-  padding: 16px 20px;
-  overflow-y: auto;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  scrollbar-color: var(--xpro-modal-muted) transparent !important;
 }
 
-.xpro-modal-hint {
-  font-size: 13px;
-  color: #71767B;
-  margin-bottom: 12px;
+.xpro-modal-subtitle {
+  margin: 0 !important;
+  padding: 0 16px 12px 72px !important;
+  color: var(--xpro-modal-muted) !important;
+  border-bottom: 1px solid var(--xpro-modal-border) !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 17px !important;
+}
+
+.xpro-tweets-list {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 .xpro-tweet-item {
-  background-color: #16181C;
-  border: 1px solid #2f3336;
-  border-radius: 12px;
-  padding: 12px;
-  margin-bottom: 10px;
+  display: block !important;
+  margin: 0 !important;
+  padding: 12px 16px !important;
+  background: transparent !important;
+  color: var(--xpro-modal-text) !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--xpro-modal-border) !important;
+  border-radius: 0 !important;
+  text-decoration: none !important;
+  transition: background-color 120ms ease !important;
+}
+
+.xpro-tweet-item:hover {
+  background: var(--xpro-modal-hover) !important;
+}
+
+.xpro-tweet-item:active {
+  background: color-mix(in srgb, var(--xpro-modal-hover) 150%, transparent) !important;
 }
 
 .xpro-tweet-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 6px;
+  display: flex !important;
+  align-items: baseline !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  min-width: 0 !important;
+  margin: 0 0 4px !important;
+  padding: 0 !important;
 }
 
-.xpro-tweet-badge {
-  font-size: 11px;
-  font-weight: 700;
-  color: #1D9BF0;
-  background: rgba(29, 155, 240, 0.12);
-  padding: 2px 8px;
-  border-radius: 9999px;
+.xpro-tweet-author {
+  display: flex !important;
+  align-items: baseline !important;
+  min-width: 0 !important;
+  gap: 4px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
 }
 
+.xpro-tweet-author-name {
+  min-width: 0 !important;
+  overflow: hidden !important;
+  color: var(--xpro-modal-text) !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  line-height: 20px !important;
+  text-overflow: ellipsis !important;
+}
+
+.xpro-tweet-handle,
+.xpro-tweet-separator,
 .xpro-tweet-date {
-  font-size: 11px;
-  color: #71767B;
+  flex: 0 0 auto !important;
+  color: var(--xpro-modal-muted) !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  line-height: 20px !important;
+}
+
+.xpro-tweet-rank {
+  flex: 0 0 auto !important;
+  color: rgb(29, 155, 240) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  line-height: 18px !important;
 }
 
 .xpro-tweet-content {
-  font-size: 14px;
-  color: #F7F9F9;
-  line-height: 1.4;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: var(--xpro-modal-text) !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  line-height: 20px !important;
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+}
+
+.xpro-tweet-stats {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  max-width: 425px !important;
+  margin: 10px 0 0 !important;
+  padding: 0 !important;
+  color: var(--xpro-modal-muted) !important;
+}
+
+.xpro-tweet-stat {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  min-width: 0 !important;
+  color: inherit !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 18px !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.xpro-tweet-stat-icon {
+  display: block !important;
+  flex: 0 0 auto !important;
 }
 
 .xpro-tweet-placeholder {
-  text-align: center;
-  color: #71767B;
-  padding: 30px 0;
+  margin: 0 !important;
+  padding: 48px 32px 56px !important;
+  color: var(--xpro-modal-muted) !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  line-height: 20px !important;
+  text-align: center !important;
+}
+
+.xpro-tweet-placeholder.is-loading::before {
+  content: '' !important;
+  display: block !important;
+  width: 28px !important;
+  height: 28px !important;
+  margin: 0 auto 14px !important;
+  border: 3px solid var(--xpro-modal-border) !important;
+  border-top-color: rgb(29, 155, 240) !important;
+  border-radius: 9999px !important;
+  animation: xpro-ai-spin 700ms linear infinite !important;
+}
+
+.xpro-tweet-placeholder.is-error {
+  color: rgb(244, 33, 46) !important;
+}
+
+@media (max-width: 600px) {
+  .xpro-modal-overlay {
+    align-items: stretch !important;
+    padding: 0 !important;
+  }
+
+  .xpro-modal-card {
+    width: 100vw !important;
+    max-width: none !important;
+    max-height: 100dvh !important;
+    min-height: 100dvh !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  .xpro-modal-subtitle {
+    padding-left: 16px !important;
+  }
+
+  .xpro-tweet-stats {
+    max-width: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xpro-modal-close,
+  .xpro-tweet-item {
+    transition: none !important;
+  }
 }

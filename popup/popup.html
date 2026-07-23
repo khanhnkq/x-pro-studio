@@ -14,7 +14,7 @@
         <div class="brand-copy">
           <div class="brand-line">
             <h1>X-Pro Studio</h1>
-            <span class="version">v1.1</span>
+            <span class="version">v1.2</span>
           </div>
           <span class="connection-status" id="statusBadge">
             <span class="status-dot" aria-hidden="true"></span>
@@ -35,6 +35,17 @@
           <path d="M18.9 16.6c.18-.62 1.04-.62 1.22 0l.08.3c.2.68.73 1.21 1.4 1.4l.3.08c.62.18.62 1.04 0 1.22l-.3.08c-.67.2-1.2.73-1.4 1.4l-.08.3c-.18.62-1.04.62-1.22 0l-.08-.3a2.06 2.06 0 0 0-1.4-1.4l-.3-.08c-.62-.18-.62-1.04 0-1.22l.3-.08c.67-.19 1.2-.72 1.4-1.4l.08-.3Z"/>
         </svg>
       </div>
+
+      <label class="setting-row" for="enableAiReply">
+        <span class="setting-copy">
+          <strong>Bật AI Reply</strong>
+          <small>Hiện nút sparkle trong toolbar soạn thảo của X.</small>
+        </span>
+        <span class="switch">
+          <input type="checkbox" id="enableAiReply" checked>
+          <span class="switch-track" aria-hidden="true"></span>
+        </span>
+      </label>
 
       <div class="field-block">
         <label for="geminiApiKey">Gemini API key</label>
@@ -163,6 +174,8 @@
     </footer>
   </main>
 
+  <script src="../core/config.js"></script>
+  <script src="../core/messaging.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

@@ -41,23 +41,7 @@
   };
   let openToneMenu = null;
   let activeRequest = null;
-
-  if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
-    chrome.storage.local.get(userConfig).then((stored) => {
-      userConfig = { ...userConfig, ...stored };
-    });
-
-    chrome.storage.onChanged.addListener((changes, area) => {
-      if (area !== 'local') return;
-      for (const key in changes) {
-        userConfig[key] = changes[key].newValue;
-      }
-
-      if (changes.aiTone) {
-        document.querySelectorAll('.xpro-ai-control').forEach(updateControlLabel);
-      }
-    });
-  }
+  let listenersAttached = false;
 
   function watchForReplyBoxes() {
     scanForEditors(document);
@@ -80,6 +64,62 @@
     });
 
     observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }
+
+  function handleDocumentClick(event) {
+    if (openToneMenu && !openToneMenu.menu.contains(event.target) && event.target !== openToneMenu.anchor) {
+      closeMenu();
+    }
+  }
+
+  function handleDocumentKeydown(event) {
+    if (event.key === 'Escape') closeMenu();
+  }
+
+  function attachGlobalListeners() {
+    if (listenersAttached) return;
+    document.addEventListener('click', handleDocumentClick, true);
+    document.addEventListener('keydown', handleDocumentKeydown);
+    window.addEventListener('resize', closeMenu);
+    window.addEventListener('scroll', closeMenu, true);
+    listenersAttached = true;
+  }
+
+  function detachGlobalListeners() {
+    if (!listenersAttached) return;
+    document.removeEventListener('click', handleDocumentClick, true);
+    document.removeEventListener('keydown', handleDocumentKeydown);
+    window.removeEventListener('resize', closeMenu);
+    window.removeEventListener('scroll', closeMenu, true);
+    listenersAttached = false;
+  }
+
+  function startFeature(context) {
+    userConfig = { ...userConfig, ...context.config };
+    attachGlobalListeners();
+    const stopObserving = context.dom.observe(EDITOR_SELECTOR, injectAIControl, {
+      rescanOnMutation: true
+    });
+
+    return () => {
+      stopObserving();
+      if (activeRequest) activeRequest.abort();
+      activeRequest = null;
+      closeMenu();
+      detachGlobalListeners();
+      document.querySelectorAll('.xpro-ai-control, .xpro-ai-feedback').forEach((node) => node.remove());
+      document.querySelectorAll(EDITOR_SELECTOR).forEach((editor) => {
+        delete editor.dataset.xproAiInjected;
+      });
+    };
+  }
+
+  function onConfigChange(config, changes) {
+    userConfig = { ...userConfig, ...config };
+    if (!changes || changes.aiTone) {
+      document.querySelectorAll('.xpro-ai-control').forEach(updateControlLabel);
+    }
   }
 
   function scanForEditors(root) {
@@ -508,22 +548,24 @@ Requirements:
     return new Promise((resolve) => requestAnimationFrame(resolve));
   }
 
-  document.addEventListener('click', (event) => {
-    if (openToneMenu && !openToneMenu.menu.contains(event.target) && event.target !== openToneMenu.anchor) {
-      closeMenu();
-    }
-  }, true);
+  const feature = {
+    id: 'ai-reply',
+    isEnabled: (config) => config.enableAiReply !== false,
+    start: startFeature,
+    onConfigChange
+  };
 
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closeMenu();
-  });
-
-  window.addEventListener('resize', closeMenu);
-  window.addEventListener('scroll', closeMenu, true);
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', watchForReplyBoxes);
+  if (globalThis.XPro && typeof globalThis.XPro.registerFeature === 'function') {
+    globalThis.XPro.registerFeature(feature);
   } else {
-    watchForReplyBoxes();
+    const startLegacy = () => {
+      attachGlobalListeners();
+      watchForReplyBoxes();
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', startLegacy, { once: true });
+    } else {
+      startLegacy();
+    }
   }
 })();

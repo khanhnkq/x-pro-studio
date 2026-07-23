@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X-Pro Studio Tweet Export fixture</title>
+  <link rel="stylesheet" href="../content/styles.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 28px; background: #05070a; color: #e7e9ea; font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    header { display: flex; align-items: center; justify-content: space-between; width: min(1120px, 100%); margin: 0 auto 18px; }
+    h1 { margin: 0; font-size: 20px; }
+    .header-actions { display: flex; align-items: center; gap: 12px; }
+    #result { color: #71767b; font-variant-numeric: tabular-nums; }
+    #openPreview { min-height: 36px; padding: 0 15px; border: 1px solid #536471; border-radius: 999px; background: transparent; color: #e7e9ea; font-weight: 700; }
+    #stage { width: min(1120px, 100%); margin: auto; overflow: hidden; border: 1px solid #2f3336; border-radius: 16px; background: #0b1220; }
+    #stage canvas { display: block; width: 100%; height: auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Tweet Export pipeline · 4K fixture</h1>
+    <div class="header-actions">
+      <span id="result">Rendering…</span>
+      <button type="button" id="openPreview">Mở preview</button>
+    </div>
+  </header>
+  <main id="stage"></main>
+
+  <script src="../content/tweet-exporter.js"></script>
+  <script>
+    function createFixtureImage(kind) {
+      const image = document.createElement('canvas');
+      image.width = kind === 'avatar' ? 600 : kind === 'media-tall' ? 800 : 1600;
+      image.height = kind === 'avatar' ? 600 : kind === 'media-tall' ? 1200 : 1000;
+      const context = image.getContext('2d');
+      const gradient = context.createLinearGradient(0, 0, image.width, image.height);
+      gradient.addColorStop(0, kind === 'avatar' ? '#1d9bf0' : kind === 'media-tall' ? '#f97316' : '#24c8a5');
+      gradient.addColorStop(1, kind === 'avatar' ? '#7856ff' : kind === 'media-tall' ? '#db2777' : '#1d4ed8');
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, image.width, image.height);
+      context.fillStyle = 'rgba(255,255,255,.92)';
+      context.font = `700 ${kind === 'avatar' ? 220 : 100}px sans-serif`;
+      context.textAlign = 'center';
+      context.fillText(kind === 'avatar' ? 'K' : kind === 'media-tall' ? 'PORTRAIT' : 'SHIP · LEARN · REPEAT', image.width / 2, image.height / 2);
+      return image;
+    }
+
+    const tweet = {
+      name: 'Khanh',
+      handle: '@khanhnkq',
+      date: '2 giờ',
+      url: 'https://x.com/khanhnkq/status/123456789',
+      avatarUrl: 'fixture:avatar',
+      text: 'Sản phẩm tốt không đến từ một lần ra mắt hoàn hảo. Nó đến từ những vòng phản hồi ngắn, học nhanh và cải tiến đều đặn. 🚀\n\nUnicode và emoji gia đình vẫn nguyên vẹn: 👨‍👩‍👧‍👦',
+      metrics: { replies: 38, reposts: 237, likes: 2400, bookmarks: 184, views: 169900 },
+      media: [
+        { type: 'image', url: 'fixture:media', alt: 'Landscape product visual' },
+        { type: 'image', url: 'fixture:media-tall', alt: 'Portrait product visual' }
+      ],
+      quote: {
+        name: 'GitHub',
+        handle: '@github',
+        text: 'Build in the open, listen closely, and let feedback compound.',
+        date: '4 giờ',
+        url: 'https://x.com/github/status/456'
+      }
+    };
+    const fixtureParams = new URLSearchParams(location.search);
+    if (fixtureParams.get('long') === '1') {
+      tweet.text = [
+        'Đây là bài viết dài đã được tự động mở toàn bộ nội dung.',
+        ...Array.from({ length: 38 }, (_, index) => `Đoạn ${index + 1}: X-Pro Studio phải giữ nguyên từng dòng, không cắt chữ và không dừng preview khi nội dung vượt khung 4K ban đầu.`),
+        'THE-END — dòng cuối vẫn phải xuất hiện trong ảnh.'
+      ].join('\n\n');
+    }
+
+    const fixtureImageLoader = async (source) => createFixtureImage(
+      source.includes('avatar') ? 'avatar' : source.includes('media-tall') ? 'media-tall' : 'media'
+    );
+    const controller = XProTweetExporter.createTweetExportController(document, { imageLoader: fixtureImageLoader });
+    const previewButton = document.getElementById('openPreview');
+    const openPreview = () => {
+      controller.open(tweet, previewButton, {
+        aspectPreset: fixtureParams.get('aspect') || 'wide',
+        templatePreset: fixtureParams.get('template') || 'classic',
+        backgroundPreset: fixtureParams.get('background') || 'midnight',
+        imageLoader: fixtureImageLoader
+      });
+    };
+    previewButton.addEventListener('click', openPreview);
+
+    (async () => {
+      try {
+        const rendered = await XProTweetExporter.renderTweetToCanvas(tweet, {
+          documentRef: document,
+          imageLoader: fixtureImageLoader
+        });
+        document.getElementById('stage').appendChild(rendered.canvas);
+        const blob = await XProTweetExporter.canvasToBlob(rendered.canvas);
+        document.getElementById('result').textContent = `${rendered.canvas.width}×${rendered.canvas.height} · ${blob.type} · ${(blob.size / 1024).toFixed(0)} KB`;
+        window.fixtureResult = { width: rendered.canvas.width, height: rendered.canvas.height, type: blob.type, size: blob.size };
+        openPreview();
+      } catch (error) {
+        document.getElementById('result').textContent = error.message;
+        document.getElementById('result').style.color = '#f4212e';
+        throw error;
+      }
+    })();
+  </script>
+</body>
+</html>
